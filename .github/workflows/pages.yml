@@ -1,0 +1,51 @@
+name: mirror-pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "23 */6 * * *"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - name: Fetch site
+        run: |
+          set -euo pipefail
+          SRC="https://radiology-reader-3pmztxefg00007d9zntwz000040000000000008.salix-sites.comma.surf"
+          mkdir -p public/assets public/icons public/author public/install public/downloads
+          curl -fsSL --retry 3 --retry-delay 2 "$SRC/" -o public/index.html
+          curl -fsSL --retry 3 --retry-delay 2 "$SRC/sw.js" -o public/sw.js
+          curl -fsSL --retry 3 --retry-delay 2 "$SRC/manifest.json" -o public/manifest.json
+          curl -fsSL --retry 3 --retry-delay 2 "$SRC/pwa-register.js" -o public/pwa-register.js
+          curl -fsSL --retry 3 --retry-delay 2 "$SRC/offline.html" -o public/offline.html
+          curl -fsSL --retry 3 --retry-delay 2 "$SRC/author/" -o public/author/index.html
+          curl -fsSL --retry 3 --retry-delay 2 "$SRC/install/" -o public/install/index.html
+          curl -fsSL --retry 3 --retry-delay 2 "$SRC/downloads/" -o public/downloads/index.html || rm -rf public/downloads
+          curl -fsSL --retry 3 --retry-delay 2 "$SRC/assets/author-photo.jpg" -o public/assets/author-photo.jpg || true
+          for f in favicon.svg favicon-32.png icon-192.png icon-512.png maskable-192.png maskable-512.png apple-touch-icon.png; do
+            curl -fsSL --retry 3 --retry-delay 2 "$SRC/icons/$f" -o "public/icons/$f"
+          done
+          curl -fsSL --retry 3 --retry-delay 2 "$SRC/_og-image.jpg" -o public/_og-image.jpg || true
+          touch public/.nojekyll
+          ls -la public
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
