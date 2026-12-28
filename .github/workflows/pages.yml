@@ -32,6 +32,10 @@ jobs:
           curl -fsSL --retry 3 --retry-delay 2 "$SRC/manifest.json" -o public/manifest.json
           curl -fsSL --retry 3 --retry-delay 2 "$SRC/pwa-register.js" -o public/pwa-register.js
           curl -fsSL --retry 3 --retry-delay 2 "$SRC/offline.html" -o public/offline.html
+          curl -fsSL --retry 3 --retry-delay 2 "$SRC/payments.html" -o public/payments.html
+          curl -fsSL --retry 3 --retry-delay 2 "$SRC/payments.js" -o public/payments.js
+          curl -fsSL --retry 3 --retry-delay 2 "$SRC/admin-payments.html" -o public/admin-payments.html
+          curl -fsSL --retry 3 --retry-delay 2 "$SRC/assets/subscription-config.json" -o public/assets/subscription-config.json
           curl -fsSL --retry 3 --retry-delay 2 "$SRC/author/" -o public/author/index.html
           curl -fsSL --retry 3 --retry-delay 2 "$SRC/install/" -o public/install/index.html
           curl -fsSL --retry 3 --retry-delay 2 "$SRC/downloads/" -o public/downloads/index.html || rm -rf public/downloads
